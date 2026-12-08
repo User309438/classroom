@@ -143,6 +143,16 @@
               "blank": true
             }
           ]
+        },
+        {
+          "name": "KBH Games",
+          "icon": "https://www.google.com/s2/favicons?domain=kbhgames.com&sz=128",
+          "urls": [
+            {
+              "label": "kbhgames.com",
+              "url": "https://kbhgames.com/"
+            }
+          ]
         }
       ]
     },
