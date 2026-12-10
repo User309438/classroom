@@ -4,7 +4,7 @@
   "groups": [
     {
       "id": "portals",
-      "name": "Spiele-Portale",
+      "name": "Gxmes-Portale",
       "icon": "🎮",
       "items": [
         {
@@ -158,7 +158,7 @@
     },
     {
       "id": "indie",
-      "name": "Indie & Web-Games",
+      "name": "Indie & Web-Gxmes",
       "icon": "🧪",
       "items": [
         {

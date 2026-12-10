@@ -10,17 +10,17 @@
   /* ------------------------------------------------------------------ */
 
   var DATA_SOURCES = {
-    'games-online': { file: 'data/games-online.json', title: 'Games Online' },
-    'rss-games':    { file: 'data/games-rss.json',    title: 'Games ∞'      },
-    'rss2-games':   { file: 'data/games-rss2.json',   title: 'Games ∞ 2'    },
-    'games-local':  { file: 'data/games-local.json',  title: 'Games Local'  },
+    'gxmes-online': { file: 'data/games-online.json', title: 'Gxmes Online' },
+    'gxmes-feed':    { file: 'data/games-rss.json',    title: 'Gxmes ∞'      },
+    'gxmes-feed-2':   { file: 'data/games-rss2.json',   title: 'Gxmes ∞ 2'    },
+    'gxmes-local':  { file: 'data/games-local.json',  title: 'Gxmes Local'  },
     'apps':         { file: 'data/apps.json',         title: 'Apps'           },
     'sites':        { file: 'data/sites.json',        title: 'Sites'          },
     'email':        { file: 'data/email.json',        title: 'E-Mail'         },
     'proxy':        { file: 'data/proxy.json',        title: 'Proxy'          }
   };
 
-  /* Lokale Spiele: jeder Ordner in local-games/ wird automatisch erkannt.
+  /* Lokale Gxmes: jeder Ordner in local-games/ wird automatisch erkannt.
      Name = Ordnername, Icon = Bilddatei im Ordner, Startseite = index.html.
      Quelle ist die GitHub-Inhaltsliste des Repos (kein Backend, kein Build). */
   var LOCAL_GAMES = {
@@ -32,7 +32,7 @@
     icons: ['icon.svg', 'icon.png', 'icon.webp', 'icon.jpg', 'icon.jpeg', 'favicon.ico', 'favicon.png']
   };
 
-  var ROUTES = ['home', 'games-online', 'rss-games', 'rss2-games', 'games-local', 'apps', 'sites', 'email', 'proxy', 'cloak'];
+  var ROUTES = ['home', 'gxmes-online', 'gxmes-feed', 'gxmes-feed-2', 'gxmes-local', 'apps', 'sites', 'email', 'proxy', 'cloak'];
 
   var ENGINES = [
     { id: 'duckduckgo', name: 'DuckDuckGo',   url: 'https://duckduckgo.com/?q=%s' },
@@ -222,10 +222,10 @@
     manual: normalizeManualMap(storedStatus),
     data: {},
     filters: {
-      'games-online': { q: '', group: '' },
-      'rss-games': { q: '', group: '' },
-      'rss2-games': { q: '', group: '' },
-      'games-local': { q: '', group: '' },
+      'gxmes-online': { q: '', group: '' },
+      'gxmes-feed': { q: '', group: '' },
+      'gxmes-feed-2': { q: '', group: '' },
+      'gxmes-local': { q: '', group: '' },
       'apps': { q: '', group: '' },
       'sites': { q: '', group: '' },
       'email': { q: '', group: '' },
@@ -272,8 +272,17 @@
   /* Routing                                                             */
   /* ------------------------------------------------------------------ */
 
+  /* Alte Links (andere Adressteile) sollen weiter funktionieren. */
+  var LEGACY_ROUTES = {
+    'games-online': 'gxmes-online',
+    'rss-games': 'gxmes-feed',
+    'rss2-games': 'gxmes-feed-2',
+    'games-local': 'gxmes-local'
+  };
+
   function parseHash() {
     var raw = window.location.hash.replace(/^#\/?/, '').split('?')[0];
+    if (LEGACY_ROUTES[raw]) raw = LEGACY_ROUTES[raw];
     if (ROUTES.indexOf(raw) !== -1) return raw;
     /* Injizierte Kopie im about:blank-Tab: Startseite steht in __BLANK_ROUTE__. */
     var fallback = window.__BLANK_ROUTE__ || '';
@@ -362,7 +371,7 @@
   }
 
   /* Liegt die Seite auf GitHub Pages, wird das Repo aus der Adresse gelesen. */
-  function localGamesRepo() {
+  function localGxmesRepo() {
     var host = window.location.hostname || '';
     var parts = (window.location.pathname || '/').split('/').filter(Boolean);
     if (/\.github\.io$/i.test(host) && parts.length) {
@@ -371,7 +380,7 @@
     return LOCAL_GAMES.repo;
   }
 
-  function localGameName(folder) {
+  function localGxmeName(folder) {
     var words = String(folder).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
     return words.replace(/(^|\s)(\S)/g, function (match, space, letter) {
       return space + letter.toUpperCase();
@@ -384,7 +393,7 @@
     }).catch(function () { return ''; });
   }
 
-  /* Erstes vorhandenes Icon im Spielordner gewinnt. */
+  /* Erstes vorhandenes Icon im Gxmeordner gewinnt. */
   function probeLocalIcon(base) {
     var chain = Promise.resolve('');
     LOCAL_GAMES.icons.forEach(function (file) {
@@ -393,23 +402,23 @@
     return chain;
   }
 
-  function buildLocalGame(folder) {
+  function buildLocalGxme(folder) {
     var base = LOCAL_GAMES.folder + '/' + encodeURIComponent(folder) + '/';
     return probeLocalIcon(base).then(function (icon) {
       return {
-        name: localGameName(folder),
+        name: localGxmeName(folder),
         folder: folder,
         icon: icon,
-        urls: [{ label: 'lokal spielen', url: base + LOCAL_GAMES.entry }]
+        urls: [{ label: 'lokal starten', url: base + LOCAL_GAMES.entry }]
       };
     });
   }
 
-  function rememberLocalGames(catalog) {
+  function rememberLocalGxmes(catalog) {
     try { window.localStorage.setItem(LOCAL_GAMES.cacheKey, JSON.stringify(catalog)); } catch (err) { /* Speicher voll o. ä. */ }
   }
 
-  function cachedLocalGames() {
+  function cachedLocalGxmes() {
     try {
       var raw = window.localStorage.getItem(LOCAL_GAMES.cacheKey);
       return raw ? JSON.parse(raw) : null;
@@ -418,8 +427,8 @@
     }
   }
 
-  function discoverLocalGames() {
-    var url = 'https://api.github.com/repos/' + localGamesRepo() + '/contents/' +
+  function discoverLocalGxmes() {
+    var url = 'https://api.github.com/repos/' + localGxmesRepo() + '/contents/' +
       LOCAL_GAMES.folder + '?ref=' + LOCAL_GAMES.branch;
 
     return fetch(url, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } })
@@ -435,21 +444,21 @@
           return a.localeCompare(b, 'de', { numeric: true, sensitivity: 'base' });
         });
         if (!folders.length) throw new Error('keine Ordner gefunden');
-        return Promise.all(folders.map(buildLocalGame));
+        return Promise.all(folders.map(buildLocalGxme));
       })
       .then(function (items) {
         var catalog = {
-          groups: [{ id: 'lokal', name: 'Lokale Spiele', icon: '📁', items: items }]
+          groups: [{ id: 'lokal', name: 'Lokale Gxmes', icon: '📁', items: items }]
         };
-        rememberLocalGames(catalog);
+        rememberLocalGxmes(catalog);
         return catalog;
       });
   }
 
   /* Ohne Netz/API: letzte bekannte Liste, sonst die statische JSON. */
-  function loadLocalGamesCatalog() {
-    return discoverLocalGames().catch(function () {
-      return cachedLocalGames() || fetchCatalogFile(DATA_SOURCES['games-local'].file);
+  function loadLocalGxmesCatalog() {
+    return discoverLocalGxmes().catch(function () {
+      return cachedLocalGxmes() || fetchCatalogFile(DATA_SOURCES['gxmes-local'].file);
     });
   }
 
@@ -461,11 +470,11 @@
      merkt sie sich im Browser; die JSON-Dateien dienen als Rückfall, wenn ein
      Feed nicht antwortet. */
   var RSS_FEEDS = {
-    'rss-games': {
-      title: 'Games ∞',
+    'gxmes-feed': {
+      title: 'Gxmes ∞',
       file: 'data/games-rss.json',
       pagesPerLoad: 15,
-      cacheKey: 'fbtarchive.rss-games.v2',
+      cacheKey: 'fbtarchive.gxmes-feed.v2',
       moreButton: '#rss-more',
       noteNode: '#rss-more-note',
       feedUrl: function (page) {
@@ -483,8 +492,8 @@
         });
       }
     },
-    'rss2-games': {
-      title: 'Games ∞ 2',
+    'gxmes-feed-2': {
+      title: 'Gxmes ∞ 2',
       file: 'data/games-rss2.json',
       pagesPerLoad: 1,
       pageGap: 700,
@@ -492,7 +501,7 @@
       /* Der Feed ist riesig und begrenzt die Abrufe: beim Neuladen die schon
          geladene Liste aus dem Speicher nehmen statt wieder bei Seite 1 zu starten. */
       preferCache: true,
-      cacheKey: 'fbtarchive.rss2-games.v4',
+      cacheKey: 'fbtarchive.gxmes-feed-2.v4',
       moreButton: '#rss2-more',
       noteNode: '#rss2-more-note',
       /* 2.000 pro Abruf: der Feed begrenzt die Anfragen pro Minute, so braucht
@@ -551,13 +560,13 @@
 
   function rssEntry(item) {
     return {
-      name: String(item.title || item.namespace || 'Spiel'),
+      name: String(item.title || item.namespace || 'Gxme'),
       icon: item.image || '',
-      urls: [{ label: 'Spielen', url: item.url }]
+      urls: [{ label: 'Starten', url: item.url }]
     };
   }
 
-  /* Feed-Spiele in die Themen-Gruppen einsortieren, Reihenfolge bleibt fest. */
+  /* Feed-Gxmes in die Themen-Gruppen einsortieren, Reihenfolge bleibt fest. */
   function rssGroups(items) {
     var buckets = {};
 
@@ -596,7 +605,7 @@
 
   /* Seiten nacheinander holen (schont das Anfragelimit) und genau melden,
      wie viele Seiten wirklich geklappt haben. Nur so weit darf der Zeiger
-     weiterwandern – sonst gehen Spiele verloren. */
+     weiterwandern – sonst gehen Gxmes verloren. */
   function fetchRssPages(key, from, amount) {
     var config = rssConfig(key);
     var gap = (config && config.pageGap) || 0;
@@ -652,7 +661,7 @@
     }
   }
 
-  function loadRssGames(key) {
+  function loadRssGxmes(key) {
     var config = rssConfig(key);
     var feedState = rssState(key);
     if (!config) return Promise.resolve({ groups: [] });
@@ -683,7 +692,7 @@
     });
   }
 
-  /* Wie viele Spiele zeigt der aktuelle Filter (Suche + Kategorie)? */
+  /* Wie viele Gxmes zeigt der aktuelle Filter (Suche + Kategorie)? */
   function rssVisibleCount(key) {
     var entry = state.data[key];
     if (!entry || entry.status !== 'ready') return 0;
@@ -730,7 +739,7 @@
     return fetchRssPages(key, from, config.pagesPerLoad).then(function (result) {
       if (!result.items.length) {
         if (result.failed) {
-          /* Anfragelimit: nichts als „zu Ende“ verbuchen, sonst fehlen Spiele. */
+          /* Anfragelimit: nichts als „zu Ende“ verbuchen, sonst fehlen Gxmes. */
           feedState.chain = RSS_AUTO.max;
           setRssNote(key, 'Der Feed antwortet gerade nicht (Anfragelimit) – kurz warten und dann erneut laden.');
           if (!silent) toast('Der Feed antwortet gerade nicht – bitte kurz warten und nochmal versuchen.', 'error');
@@ -739,8 +748,8 @@
         }
         feedState.exhausted = true;
         if (button) button.hidden = true;
-        setRssNote(key, 'Alle Spiele aus dem Feed geladen.');
-        if (!silent) toast('Der Feed hat keine weiteren Spiele.', 'info');
+        setRssNote(key, 'Alle Gxmes aus dem Feed geladen.');
+        if (!silent) toast('Der Feed hat keine weiteren Gxmes.', 'info');
         return empty;
       }
 
@@ -768,15 +777,15 @@
       if (feedState.retryTimer) { window.clearTimeout(feedState.retryTimer); feedState.retryTimer = 0; }
       rememberRss(key, entry.groups, feedState.nextPage);
       renderGrid(key);
-      updateGamesCounter();
-      if (!silent && added) toast(added + ' weitere Spiele geladen', 'success');
+      updateGxmesCounter();
+      if (!silent && added) toast(added + ' weitere Gxmes geladen', 'success');
       return { added: added, visibleAdded: rssVisibleCount(key) - visibleBefore };
     }).catch(function () {
-      if (!silent) toast('Weitere Spiele konnten nicht geladen werden.', 'error');
+      if (!silent) toast('Weitere Gxmes konnten nicht geladen werden.', 'error');
       return { added: 0, visibleAdded: 0, failed: true };
     }).then(function (result) {
       feedState.loading = false;
-      if (button) { button.disabled = false; button.textContent = 'Weitere Spiele laden'; }
+      if (button) { button.disabled = false; button.textContent = 'Weitere Gxmes laden'; }
       return result;
     });
   }
@@ -798,7 +807,7 @@
       loadMoreRss(key, true).then(function (result) {
         if (!result || result.failed) return;
         feedState.retry = 0;
-        if (state.route === key) setRssNote(key, 'Weitere Spiele nachgeladen.');
+        if (state.route === key) setRssNote(key, 'Weitere Gxmes nachgeladen.');
       });
     }, wait);
   }
@@ -830,7 +839,7 @@
         feedState.chain = RSS_AUTO.max;
         setRssNote(key, query
           ? 'Keine weiteren Treffer im Feed – such nach etwas anderem.'
-          : 'Für diese Kategorie kam nichts Neues – „Weitere Spiele laden“ holt trotzdem mehr.');
+          : 'Für diese Kategorie kam nichts Neues – „Weitere Gxmes laden“ holt trotzdem mehr.');
         return;
       }
       window.setTimeout(function () { rssAutoLoad(key); }, (config && config.autoCooldown) || RSS_AUTO.cooldown);
@@ -864,7 +873,7 @@
       return;
     }
     if (feedState.exhausted) {
-      stopAutoRun(key, 'Alle Spiele aus dem Feed geladen.');
+      stopAutoRun(key, 'Alle Gxmes aus dem Feed geladen.');
       return;
     }
     setRssNote(key, 'Auto-Laden läuft …');
@@ -883,7 +892,7 @@
       window.setTimeout(function () { autoRunStep(key); }, 800);
       return;
     }
-    if (feedState.exhausted) { stopAutoRun(key, 'Alle Spiele aus dem Feed geladen.'); return; }
+    if (feedState.exhausted) { stopAutoRun(key, 'Alle Gxmes aus dem Feed geladen.'); return; }
     if (!feedState.nextPage) {
       stopAutoRun(key, 'Der Feed ist gerade nicht erreichbar – später nochmal versuchen.');
       return;
@@ -898,12 +907,12 @@
         return;
       }
       if (feedState.exhausted || !feedState.nextPage) {
-        stopAutoRun(key, 'Alle Spiele aus dem Feed geladen.');
+        stopAutoRun(key, 'Alle Gxmes aus dem Feed geladen.');
         return;
       }
       var added = (result && result.added) || 0;
       setRssNote(key, added
-        ? added + ' weitere Spiele geladen – Auto-Laden läuft …'
+        ? added + ' weitere Gxmes geladen – Auto-Laden läuft …'
         : 'Auto-Laden läuft …');
       window.setTimeout(function () { autoRunStep(key); }, config.autoCooldown || RSS_AUTO.cooldown);
     });
@@ -930,9 +939,9 @@
     var count = $('[data-count="' + key + '"]');
     if (count) count.textContent = 'wird geladen …';
 
-    var request = key === 'games-local'
-      ? loadLocalGamesCatalog()
-      : (RSS_FEEDS[key] ? loadRssGames(key) : fetchCatalogFile(DATA_SOURCES[key].file));
+    var request = key === 'gxmes-local'
+      ? loadLocalGxmesCatalog()
+      : (RSS_FEEDS[key] ? loadRssGxmes(key) : fetchCatalogFile(DATA_SOURCES[key].file));
 
     request
       .then(function (raw) {
@@ -944,12 +953,12 @@
         state.data[key] = { status: 'ready', groups: groups, items: flat };
         state.pages[key] = 1;
         renderGrid(key);
-        updateGamesCounter();
+        updateGxmesCounter();
         if (state.route === 'home') renderFinder();
       })
       .catch(function (err) {
         state.data[key] = { status: 'error', items: [], error: err.message };
-        updateGamesCounter();
+        updateGxmesCounter();
         var gridNow = $('[data-grid="' + key + '"]');
         if (gridNow) gridNow.innerHTML = errorMarkup(key, err.message);
         var countNow = $('[data-count="' + key + '"]');
@@ -1038,7 +1047,7 @@
     var primary = primaryUrl(item);
     var isFav = primary ? isFavorite(primary) : false;
     var isLocal = !!primary && !/^[a-z][a-z0-9+.-]*:/i.test(primary);
-    var host = (type === 'games-local' || isLocal) ? 'lokal' : (primary ? hostOf(primary) : '');
+    var host = (type === 'gxmes-local' || isLocal) ? 'lokal' : (primary ? hostOf(primary) : '');
     if (RSS_FEEDS[type]) host = ''; /* Feed-Karten zeigen keine Adressen */
     var groupTag = group && group.name
       ? '<div class="card-tags"><span class="card-tag">' +
@@ -1050,7 +1059,7 @@
     var visibleLinks = 3;
     var links = urls.map(function (u, i) {
       var label = u.label || hostOf(u.url);
-      /* Feed-Spiele sind offizielle Embed-URLs – kein Status-Punkt, damit die
+      /* Feed-Gxmes sind offizielle Embed-URLs – kein Status-Punkt, damit die
          Prüfung nicht massenhaft Player-Seiten der Feeds lädt. */
       var dot = RSS_FEEDS[type] ? '' : statusDotMarkup(u.url, item, u);
       var color = safeColor(u.color) || safeColor(item.color);
@@ -1160,7 +1169,7 @@
 
     renderChips(key);
 
-    if (RSS_FEEDS[key]) setRssNote(key, entry.items.length + ' Spiele aus dem Feed geladen');
+    if (RSS_FEEDS[key]) setRssNote(key, entry.items.length + ' Gxmes aus dem Feed geladen');
 
     if (!rows.length) {
       grid.innerHTML = emptyMarkup(query);
@@ -1219,8 +1228,8 @@
     node.textContent = from + '–' + to + ' von ' + total.toLocaleString('de-DE') + ' Einträgen';
   }
 
-  /* Zähler auf Home: Games Online + RSS-Feed + lokale Spiele. */
-  /* Seitenweise Anzeige: hält den Browser auch bei Tausenden Spielen schnell. */
+  /* Zähler auf Home: Gxmes Online + RSS-Feed + lokale Gxmes. */
+  /* Seitenweise Anzeige: hält den Browser auch bei Tausenden Starten schnell. */
   var PAGE_SIZE = 60;
 
   function pageCount(total) {
@@ -1331,12 +1340,12 @@
     }
   }
 
-  function updateGamesCounter() {
+  function updateGxmesCounter() {
     var sources = {
-      'games-online': 'games-count-online',
-      'rss-games': 'games-count-rss',
-      'rss2-games': 'games-count-rss2',
-      'games-local': 'games-count-local'
+      'gxmes-online': 'games-count-online',
+      'gxmes-feed': 'games-count-rss',
+      'gxmes-feed-2': 'games-count-rss2',
+      'gxmes-local': 'games-count-local'
     };
     var total = 0;
 
@@ -1397,7 +1406,7 @@
   /* Seiten-Suche (Home): durchsucht alle Kategorien                     */
   /* ------------------------------------------------------------------ */
 
-  var CATALOG_KEYS = ['games-online', 'rss-games', 'rss2-games', 'games-local', 'apps', 'sites', 'email', 'proxy'];
+  var CATALOG_KEYS = ['gxmes-online', 'gxmes-feed', 'gxmes-feed-2', 'gxmes-local', 'apps', 'sites', 'email', 'proxy'];
 
   function ensureCatalog() {
     CATALOG_KEYS.forEach(function (key) {
@@ -1466,11 +1475,11 @@
     if (row.preset) {
       action = '<button class="btn finder-btn" type="button" data-cloak-use="' + esc(row.preset.id) + '">Tarnen</button>';
     } else if (primary) {
-      var isGame = row.key === 'games-online' || row.key === 'games-local' || !!RSS_FEEDS[row.key];
+      var isGxme = row.key === 'gxmes-online' || row.key === 'gxmes-local' || !!RSS_FEEDS[row.key];
       action = '<button class="btn btn-primary finder-btn" type="button" ' +
         'data-play-url="' + esc(primary) + '" data-play-name="' + esc(item.name) + '" data-play-icon="' + esc(item.icon || '') + '" ' +
         'data-play-type="' + esc(row.key) + '">' +
-        PLAY_ICON + (isGame ? 'Spielen' : 'Öffnen') + '</button>';
+        PLAY_ICON + (isGxme ? 'Starten' : 'Öffnen') + '</button>';
     }
 
     return '<div class="finder-item" style="animation-delay:' + (index * 24) + 'ms">' +
@@ -1537,7 +1546,7 @@
     var info = finderRssInfo();
     if (FINDER.busy) return Promise.resolve({ added: 0, found: 0, fresh: 0, done: !info.more });
     if (!info.more) {
-      if (!silent) toast('Alle Feed-Spiele sind schon geladen.', 'info');
+      if (!silent) toast('Alle Feed-Gxmes sind schon geladen.', 'info');
       return Promise.resolve({ added: 0, found: 0, fresh: 0, done: true });
     }
 
@@ -1557,8 +1566,8 @@
       var added = results.reduce(function (sum, result) { return sum + ((result && result.added) || 0); }, 0);
       renderFinder();
       if (!silent) {
-        if (added) toast(added + ' weitere Spiele durchsucht', 'success');
-        else if (!finderRssInfo().more) finderSetNote('Alle Feed-Spiele sind geladen.');
+        if (added) toast(added + ' weitere Gxmes durchsucht', 'success');
+        else if (!finderRssInfo().more) finderSetNote('Alle Feed-Gxmes sind geladen.');
       }
       return { added: added, found: found, fresh: found - before, done: !finderRssInfo().more };
     }, function () {
@@ -1574,8 +1583,8 @@
     if (!query) return;
     if (!finderRssInfo().more) {
       finderSetNote(finderMatches(query).length
-        ? 'Alle Feed-Spiele durchsucht.'
-        : 'Alle Feed-Spiele durchsucht – nichts gefunden.');
+        ? 'Alle Feed-Gxmes durchsucht.'
+        : 'Alle Feed-Gxmes durchsucht – nichts gefunden.');
       finderUpdateButtons();
       return;
     }
@@ -1586,8 +1595,8 @@
       if (!FINDER.auto) return;
       if (info.done) {
         finderSetNote(finderMatches(finderQuery()).length
-          ? 'Alle Feed-Spiele durchsucht.'
-          : 'Alle Feed-Spiele durchsucht – nichts gefunden.');
+          ? 'Alle Feed-Gxmes durchsucht.'
+          : 'Alle Feed-Gxmes durchsucht – nichts gefunden.');
         return;
       }
       FINDER.timer = window.setTimeout(finderAutoRun, FINDER_AUTO.cooldown);
@@ -1604,7 +1613,7 @@
     if (!query) {
       box.hidden = true;
       box.innerHTML = '';
-      meta.textContent = 'Spiele, Apps & Tarnungen durchsuchen';
+      meta.textContent = 'Gxmes, Apps & Tarnungen durchsuchen';
       finderSetNote('');
       finderUpdateButtons();
       return;
@@ -1615,13 +1624,13 @@
     var info = finderUpdateButtons();
     box.hidden = false;
     meta.textContent = rows.length + ' Treffer' +
-      (loading ? ' · lädt …' : (info.loaded ? ' · ' + info.loaded + ' RSS-Spiele durchsucht' : ''));
+      (loading ? ' · lädt …' : (info.loaded ? ' · ' + info.loaded + ' RSS-Gxmes durchsucht' : ''));
 
     if (!rows.length) {
       var hint;
       if (loading) hint = 'Einträge werden geladen …';
-      else if (!info.more) hint = 'Alle Feed-Spiele sind geladen – nichts gefunden.';
-      else hint = 'Noch nicht alle Feed-Spiele durchsucht – „mehr laden“ holt weitere.';
+      else if (!info.more) hint = 'Alle Feed-Gxmes sind geladen – nichts gefunden.';
+      else hint = 'Noch nicht alle Feed-Gxmes durchsucht – „mehr laden“ holt weitere.';
       box.innerHTML = '<p class="finder-empty">' +
         (loading ? esc(hint) : 'Nichts gefunden für „' + esc(query) + '“.<br><span class="muted">' + esc(hint) + '</span>') +
       '</p>';
@@ -1791,7 +1800,7 @@
       try { win.location.replace(siteUrl(target)); } catch (err) { /* ignore */ }
     });
 
-    toast(target ? 'Spiele-Seite in about:blank geöffnet' : 'Seite in about:blank geöffnet', 'success');
+    toast(target ? 'Gxmes-Seite in about:blank geöffnet' : 'Seite in about:blank geöffnet', 'success');
   }
 
   /* Knopf auf Home: öffnet die ganze Seite als eigene URL in einem about:blank-Tab. */
@@ -1968,7 +1977,7 @@
     if (count) count.textContent = state.favorites.length + ' gespeichert';
 
     if (!state.favorites.length) {
-      list.innerHTML = '<li class="fav-empty">Noch keine Favoriten. Klicke auf einer Karte auf den Stern, um Spiele und Apps hier zu parken.</li>';
+      list.innerHTML = '<li class="fav-empty">Noch keine Favoriten. Klicke auf einer Karte auf den Stern, um Gxmes und Apps hier zu parken.</li>';
       return;
     }
 
@@ -2636,7 +2645,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Player (iframe für Games · Online)                                  */
+  /* Player (iframe für Gxmes · Online)                                  */
   /* ------------------------------------------------------------------ */
 
   function playerNote(html) {
@@ -2720,14 +2729,14 @@
     }, 12000);
   }
 
-  /* Favoriten-Stern im Player: speichert genau das Spiel, das gerade läuft. */
+  /* Favoriten-Stern im Player: speichert genau das Gxme, das gerade läuft. */
   function playerFavData() {
     if (!state.player.url) return null;
     var title = $('#player-title');
     var iconImg = $('#player-icon img');
     return {
       url: state.player.url,
-      name: title && title.textContent ? title.textContent : 'Spiel',
+      name: title && title.textContent ? title.textContent : 'Gxme',
       icon: iconImg ? iconImg.getAttribute('src') || '' : '',
       type: state.player.type || state.route
     };
@@ -2758,7 +2767,7 @@
     state.player.type = opts.type || state.route;
     state.player.open = true;
 
-    var name = opts.name || 'Spiel';
+    var name = opts.name || 'Gxme';
     var title = $('#player-title');
     var host = $('#player-host');
     var icon = $('#player-icon');
@@ -2766,7 +2775,7 @@
     var close = $('#player-close');
 
     if (title) title.textContent = name;
-    /* Feed-Spiele zeigen im Player keine Adresse. */
+    /* Feed-Gxmes zeigen im Player keine Adresse. */
     if (host) host.textContent = RSS_FEEDS[state.player.type] ? '' : hostOf(opts.url);
     if (external) external.href = opts.url;
 
@@ -2776,7 +2785,7 @@
       if (opts.icon) hydrateIcons(icon);
     }
 
-    playerNote('<strong>Spiel wird geladen …</strong><br />Manche Portale verbieten das Einbetten — dann hilft <em>Neuer Tab</em> oben rechts.');
+    playerNote('<strong>Gxme wird geladen …</strong><br />Manche Portale verbieten das Einbetten — dann hilft <em>Neuer Tab</em> oben rechts.');
 
     root.hidden = false;
     document.body.classList.add('player-open');
@@ -2790,7 +2799,7 @@
     window.clearTimeout(state.player.timer);
     state.player.timer = window.setTimeout(function () {
       if (!state.player.open) return;
-      playerNote('<strong>Das Einbetten scheint blockiert zu sein.</strong><br />Öffne das Spiel über <em>Neuer Tab</em> oben rechts.');
+      playerNote('<strong>Das Einbetten scheint blockiert zu sein.</strong><br />Öffne das Gxme über <em>Neuer Tab</em> oben rechts.');
     }, 12000);
 
     if (close) close.focus();
@@ -2892,7 +2901,7 @@
         window.clearTimeout(state.player.timer);
         window.setTimeout(function () {
           if (!state.player.open) return;
-          playerNote('<strong>Spiel wird neu geladen …</strong>');
+          playerNote('<strong>Gxme wird neu geladen …</strong>');
           frame.src = url;
         }, 40);
       });
@@ -3228,7 +3237,7 @@
   ];
 
   function setPageMeta(title, icon) {
-    document.title = title || '';
+    document.title = title || 'Übersicht';
     var link = $('#favicon');
     if (link) link.setAttribute('href', icon || 'data:,');
   }
@@ -3368,7 +3377,7 @@
     setInterval(tickClock, 1000);
 
     refreshFavoritesView();
-    updateGamesCounter();
+    updateGxmesCounter();
     if (!hasIntro) bootMain();
   }
 

@@ -4,7 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" id="theme-color" content="#06070d" />
-  <title></title>
+  <title>Übersicht</title>
+  <meta name="description" content="Startseite mit Links, Listen, Werkzeugen und Suche." />
+  <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" id="favicon" href="data:," />
   <link rel="stylesheet" href="css/style.css?v=14" />
   <link rel="preload" as="image" href="img/censor/recycle-bin-empty.png" fetchpriority="high" />
@@ -30,10 +32,10 @@
     <div class="nav-inner">
       <nav class="tabs" role="tablist" aria-label="Hauptnavigation">
         <button class="tab active" id="tab-home" data-route="home" role="tab" aria-selected="true" aria-controls="view-home">Home</button>
-        <button class="tab" id="tab-games-online" data-route="games-online" role="tab" aria-selected="false" aria-controls="view-games-online">Games Online</button>
-        <button class="tab" id="tab-rss-games" data-route="rss-games" role="tab" aria-selected="false" aria-controls="view-rss-games">Games ∞</button>
-        <button class="tab" id="tab-rss2-games" data-route="rss2-games" role="tab" aria-selected="false" aria-controls="view-rss2-games">Games ∞ 2</button>
-        <button class="tab" id="tab-games-local" data-route="games-local" role="tab" aria-selected="false" aria-controls="view-games-local">Games Local</button>
+        <button class="tab" id="tab-gxmes-online" data-route="gxmes-online" role="tab" aria-selected="false" aria-controls="view-gxmes-online">Gxmes Online</button>
+        <button class="tab" id="tab-gxmes-feed" data-route="gxmes-feed" role="tab" aria-selected="false" aria-controls="view-gxmes-feed">Gxmes ∞</button>
+        <button class="tab" id="tab-gxmes-feed-2" data-route="gxmes-feed-2" role="tab" aria-selected="false" aria-controls="view-gxmes-feed-2">Gxmes ∞ 2</button>
+        <button class="tab" id="tab-gxmes-local" data-route="gxmes-local" role="tab" aria-selected="false" aria-controls="view-gxmes-local">Gxmes Local</button>
         <button class="tab" id="tab-apps" data-route="apps" role="tab" aria-selected="false" aria-controls="view-apps">Apps</button>
         <button class="tab" id="tab-sites" data-route="sites" role="tab" aria-selected="false" aria-controls="view-sites">Sites</button>
         <button class="tab" id="tab-email" data-route="email" role="tab" aria-selected="false" aria-controls="view-email">E-Mail</button>
@@ -98,11 +100,11 @@
         <article class="panel span-12 panel-finder">
           <div class="panel-head">
             <span class="panel-label">Auf dieser Seite suchen</span>
-            <span class="panel-hint" id="finder-meta">Spiele, Apps &amp; Tarnungen durchsuchen</span>
+            <span class="panel-hint" id="finder-meta">Gxmes, Apps &amp; Tarnungen durchsuchen</span>
           </div>
           <div class="filter-box finder-box">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input id="finder-input" type="search" placeholder="Spiel, App oder Tarnung auf dieser Seite finden …" aria-label="Inhalte durchsuchen" spellcheck="false" />
+            <input id="finder-input" type="search" placeholder="Gxme, App oder Tarnung auf dieser Seite finden …" aria-label="Inhalte durchsuchen" spellcheck="false" />
           </div>
           <div class="finder-actions" id="finder-actions">
             <button class="btn" type="button" id="finder-more" hidden>mehr laden</button>
@@ -151,16 +153,16 @@
 
         <article class="panel span-12 panel-games-count">
           <div class="panel-head">
-            <span class="panel-label">Spiele gesamt</span>
-            <span class="panel-hint">Games Online · 2 RSS-Feeds · Lokal</span>
+            <span class="panel-label">Gxmes gesamt</span>
+            <span class="panel-hint">Gxmes Online · 2 RSS-Feeds · Lokal</span>
           </div>
           <div class="games-count-row">
             <div class="games-count-value" id="games-count-total">–</div>
             <div class="games-count-links">
-              <a href="#/games-online"><strong id="games-count-online">–</strong> Games Online</a>
-              <a href="#/rss-games"><strong id="games-count-rss">–</strong> Games ∞</a>
-              <a href="#/rss2-games"><strong id="games-count-rss2">–</strong> Games ∞ 2</a>
-              <a href="#/games-local"><strong id="games-count-local">–</strong> Games Local</a>
+              <a href="#/gxmes-online"><strong id="games-count-online">–</strong> Gxmes Online</a>
+              <a href="#/gxmes-feed"><strong id="games-count-rss">–</strong> Gxmes ∞</a>
+              <a href="#/gxmes-feed-2"><strong id="games-count-rss2">–</strong> Gxmes ∞ 2</a>
+              <a href="#/gxmes-local"><strong id="games-count-local">–</strong> Gxmes Local</a>
             </div>
           </div>
         </article>
@@ -168,7 +170,7 @@
         <article class="panel span-12 panel-clicks">
           <div class="panel-head">
             <span class="panel-label">Klick-Spaß</span>
-            <span class="panel-hint">direkt spielbar</span>
+            <span class="panel-hint">direkt startbar</span>
           </div>
           <div class="click-tiles">
             <div class="click-embed">
@@ -191,18 +193,18 @@
     </section>
 
     <!-- ======================= GAMES (ONLINE) ======================= -->
-    <section class="view" id="view-games-online" data-view="games-online" role="tabpanel" aria-labelledby="tab-games-online" hidden>
+    <section class="view" id="view-gxmes-online" data-view="gxmes-online" role="tabpanel" aria-labelledby="tab-gxmes-online" hidden>
       <div class="section-head">
         <div>
-          <h2>Games <span class="grad">Online</span></h2>
-          <button class="ghost-link" type="button" id="open-games-tab" data-open-tab="/games-online">ganze Spiele-Seite in neuem Tab öffnen ↗</button>
+          <h2>Gxmes <span class="grad">Online</span></h2>
+          <button class="ghost-link" type="button" id="open-games-tab" data-open-tab="/gxmes-online">ganze Gxmes-Seite in neuem Tab öffnen ↗</button>
         </div>
         <div class="filter-box">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" data-filter="games-online" placeholder="Online-Spiele durchsuchen …" aria-label="Online-Spiele durchsuchen" spellcheck="false" />
+          <input type="search" data-filter="gxmes-online" placeholder="Online-Gxmes durchsuchen …" aria-label="Online-Gxmes durchsuchen" spellcheck="false" />
         </div>
       </div>
-      <div class="chips-row" data-chips="games-online" role="group" aria-label="Unterkategorien von Games Online"></div>
+      <div class="chips-row" data-chips="gxmes-online" role="group" aria-label="Unterkategorien von Gxmes Online"></div>
       <div class="list-meta">
         <span class="status-legend">
           <span class="status-dot online"></span> funktioniert
@@ -210,30 +212,30 @@
           <span class="status-dot network"></span> Netzwerk dicht
           <span class="legend-hint">Punkt antippen = manuell setzen</span>
         </span>
-        <span data-count="games-online">wird geladen …</span>
+        <span data-count="gxmes-online">wird geladen …</span>
       </div>
-      <div class="grid" data-grid="games-online" aria-live="polite"></div>
+      <div class="grid" data-grid="gxmes-online" aria-live="polite"></div>
     </section>
 
     <!-- ========================== RSS GAMES ========================== -->
-    <section class="view" id="view-rss-games" data-view="rss-games" role="tabpanel" aria-labelledby="tab-rss-games" hidden>
+    <section class="view" id="view-gxmes-feed" data-view="gxmes-feed" role="tabpanel" aria-labelledby="tab-gxmes-feed" hidden>
       <div class="section-head">
         <div>
-          <h2>Games <span class="grad">∞</span></h2>
+          <h2>Gxmes <span class="grad">∞</span></h2>
         </div>
         <div class="head-tools">
           <div class="filter-box">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input type="search" data-filter="rss-games" placeholder="Feed-Spiele durchsuchen …" aria-label="Feed-Spiele durchsuchen" spellcheck="false" />
+            <input type="search" data-filter="gxmes-feed" placeholder="Feed-Gxmes durchsuchen …" aria-label="Feed-Gxmes durchsuchen" spellcheck="false" />
           </div>
           <div class="head-actions">
-            <button class="btn btn-sm" type="button" data-feed-more="rss-games">Mehr laden</button>
-            <button class="btn btn-sm" type="button" data-feed-auto="rss-games" aria-pressed="false" title="Spiele automatisch nachladen, bis der Feed zu Ende ist">Auto laden</button>
+            <button class="btn btn-sm" type="button" data-feed-more="gxmes-feed">Mehr laden</button>
+            <button class="btn btn-sm" type="button" data-feed-auto="gxmes-feed" aria-pressed="false" title="Gxmes automatisch nachladen, bis der Feed zu Ende ist">Auto laden</button>
           </div>
         </div>
       </div>
       <p class="feed-note"></p>
-      <div class="chips-row" data-chips="rss-games" role="group" aria-label="Kategorien der Feed-Spiele"></div>
+      <div class="chips-row" data-chips="gxmes-feed" role="group" aria-label="Kategorien der Feed-Gxmes"></div>
       <div class="list-meta">
         <span class="status-legend">
           <span class="status-dot online"></span> funktioniert
@@ -241,57 +243,57 @@
           <span class="status-dot network"></span> Netzwerk dicht
           <span class="legend-hint">Punkt antippen = manuell setzen</span>
         </span>
-        <span data-count="rss-games">wird geladen …</span>
+        <span data-count="gxmes-feed">wird geladen …</span>
       </div>
-      <div class="grid" data-grid="rss-games" aria-live="polite"></div>
+      <div class="grid" data-grid="gxmes-feed" aria-live="polite"></div>
       <div class="feed-actions">
-        <button class="btn btn-primary" type="button" id="rss-more" data-feed-more="rss-games">Weitere Spiele laden</button>
+        <button class="btn btn-primary" type="button" id="rss-more" data-feed-more="gxmes-feed">Weitere Gxmes laden</button>
         <span class="muted" id="rss-more-note"></span>
       </div>
     </section>
 
     <!-- ========================= RSS 2 GAMES ========================= -->
-    <section class="view" id="view-rss2-games" data-view="rss2-games" role="tabpanel" aria-labelledby="tab-rss2-games" hidden>
+    <section class="view" id="view-gxmes-feed-2" data-view="gxmes-feed-2" role="tabpanel" aria-labelledby="tab-gxmes-feed-2" hidden>
       <div class="section-head">
         <div>
-          <h2>Games <span class="grad">∞</span> 2</h2>
+          <h2>Gxmes <span class="grad">∞</span> 2</h2>
         </div>
         <div class="head-tools">
           <div class="filter-box">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input type="search" data-filter="rss2-games" placeholder="GameMonetize-Spiele durchsuchen …" aria-label="GameMonetize-Spiele durchsuchen" spellcheck="false" />
+            <input type="search" data-filter="gxmes-feed-2" placeholder="GameMonetize-Gxmes durchsuchen …" aria-label="GameMonetize-Gxmes durchsuchen" spellcheck="false" />
           </div>
           <div class="head-actions">
-            <button class="btn btn-sm" type="button" data-feed-more="rss2-games">Mehr laden</button>
-            <button class="btn btn-sm" type="button" data-feed-auto="rss2-games" aria-pressed="false" title="Spiele automatisch nachladen, bis der Feed zu Ende ist">Auto laden</button>
+            <button class="btn btn-sm" type="button" data-feed-more="gxmes-feed-2">Mehr laden</button>
+            <button class="btn btn-sm" type="button" data-feed-auto="gxmes-feed-2" aria-pressed="false" title="Gxmes automatisch nachladen, bis der Feed zu Ende ist">Auto laden</button>
           </div>
         </div>
       </div>
       <p class="feed-note"></p>
-      <div class="chips-row" data-chips="rss2-games" role="group" aria-label="Kategorien der GameMonetize-Spiele"></div>
+      <div class="chips-row" data-chips="gxmes-feed-2" role="group" aria-label="Kategorien der GameMonetize-Gxmes"></div>
       <div class="list-meta">
-        <span data-count="rss2-games">wird geladen …</span>
+        <span data-count="gxmes-feed-2">wird geladen …</span>
       </div>
-      <div class="grid" data-grid="rss2-games" aria-live="polite"></div>
+      <div class="grid" data-grid="gxmes-feed-2" aria-live="polite"></div>
       <div class="feed-actions">
-        <button class="btn btn-primary" type="button" id="rss2-more" data-feed-more="rss2-games">Weitere Spiele laden</button>
+        <button class="btn btn-primary" type="button" id="rss2-more" data-feed-more="gxmes-feed-2">Weitere Gxmes laden</button>
         <span class="muted" id="rss2-more-note"></span>
       </div>
     </section>
 
     <!-- ======================== GAMES (LOCAL) ======================= -->
-    <section class="view" id="view-games-local" data-view="games-local" role="tabpanel" aria-labelledby="tab-games-local" hidden>
+    <section class="view" id="view-gxmes-local" data-view="gxmes-local" role="tabpanel" aria-labelledby="tab-gxmes-local" hidden>
       <div class="section-head">
         <div>
-          <h2>Games <span class="grad">Local</span></h2>
-          <button class="ghost-link" type="button" id="open-games-local-tab" data-open-tab="/games-local">ganze Spiele-Seite in neuem Tab öffnen ↗</button>
+          <h2>Gxmes <span class="grad">Local</span></h2>
+          <button class="ghost-link" type="button" id="open-gxmes-local-tab" data-open-tab="/gxmes-local">ganze Gxmes-Seite in neuem Tab öffnen ↗</button>
         </div>
         <div class="filter-box">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" data-filter="games-local" placeholder="Lokale Spiele durchsuchen …" aria-label="Lokale Spiele durchsuchen" spellcheck="false" />
+          <input type="search" data-filter="gxmes-local" placeholder="Lokale Gxmes durchsuchen …" aria-label="Lokale Gxmes durchsuchen" spellcheck="false" />
         </div>
       </div>
-      <div class="chips-row" data-chips="games-local" role="group" aria-label="Unterkategorien von Games Local"></div>
+      <div class="chips-row" data-chips="gxmes-local" role="group" aria-label="Unterkategorien von Gxmes Local"></div>
       <div class="list-meta">
         <span class="status-legend">
           <span class="status-dot online"></span> funktioniert
@@ -299,9 +301,9 @@
           <span class="status-dot network"></span> Netzwerk dicht
           <span class="legend-hint">Punkt antippen = manuell setzen</span>
         </span>
-        <span data-count="games-local">wird geladen …</span>
+        <span data-count="gxmes-local">wird geladen …</span>
       </div>
-      <div class="grid" data-grid="games-local" aria-live="polite"></div>
+      <div class="grid" data-grid="gxmes-local" aria-live="polite"></div>
     </section>
 
     <!-- ============================= APPS ============================ -->
@@ -332,11 +334,11 @@
     <section class="view" id="view-sites" data-view="sites" role="tabpanel" aria-labelledby="tab-sites" hidden>
       <div class="section-head">
         <div>
-          <h2>Unblocked <span class="grad">Sites</span></h2>
+          <h2>Freie <span class="grad">Sites</span></h2>
         </div>
         <div class="filter-box">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" data-filter="sites" placeholder="Seiten durchsuchen …" aria-label="Unblocked-Seiten durchsuchen" spellcheck="false" />
+          <input type="search" data-filter="sites" placeholder="Seiten durchsuchen …" aria-label="Seiten durchsuchen" spellcheck="false" />
         </div>
       </div>
       <div class="chips-row" data-chips="sites" role="group" aria-label="Unterkategorien von Sites"></div>
@@ -522,7 +524,7 @@
         <div class="player-id">
           <span class="player-icon" id="player-icon" aria-hidden="true"></span>
           <span class="player-id-text">
-            <strong class="player-name" id="player-title">Spiel</strong>
+            <strong class="player-name" id="player-title">Gxme</strong>
             <span class="player-host" id="player-host"></span>
           </span>
         </div>
@@ -531,7 +533,7 @@
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
             <span class="player-btn-label">Home</span>
           </button>
-          <button class="player-btn" id="player-reload" type="button" title="Spiel neu laden">
+          <button class="player-btn" id="player-reload" type="button" title="Gxme neu laden">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
             <span class="player-btn-label">Neu laden</span>
           </button>
@@ -554,11 +556,11 @@
       </header>
       <div class="player-domains" id="player-domains" hidden></div>
       <div class="player-stage">
-        <iframe id="player-frame" title="Spiel-Player" loading="eager"
+        <iframe id="player-frame" title="Gxme-Player" loading="eager"
           allow="accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; fullscreen; gamepad; gyroscope; picture-in-picture; screen-wake-lock; storage-access; web-share; xr-spatial-tracking"
           allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
         <div class="player-note" id="player-note">
-          <p><strong>Spiel wird geladen …</strong><br />Manche Portale verbieten das Einbetten — dann hilft <em>Neuer Tab</em> oben rechts.</p>
+          <p><strong>Gxme wird geladen …</strong><br />Manche Portale verbieten das Einbetten — dann hilft <em>Neuer Tab</em> oben rechts.</p>
         </div>
       </div>
     </div>
@@ -659,6 +661,6 @@
   </noscript>
 
   <script src="js/checker.js?v=11" defer></script>
-  <script src="js/app.js?v=30" defer></script>
+  <script src="js/app.js?v=31" defer></script>
 </body>
 </html>
