@@ -1,666 +1,362 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="dark">
+<html lang="de">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" id="theme-color" content="#06070d" />
-  <title>Übersicht</title>
-  <meta name="description" content="Startseite mit Links, Listen, Werkzeugen und Suche." />
+  <title>Google Classroom</title>
+  <meta name="description" content="Klassenzimmer: Kurse, Aufgaben und Lernmaterial für das Schuljahr 2026/27." />
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" id="favicon" href="data:," />
-  <link rel="stylesheet" href="css/style.css?v=14" />
-  <link rel="preload" as="image" href="img/censor/recycle-bin-empty.png" fetchpriority="high" />
-  <script>
-    /* Theme before first paint — avoids a flash of the wrong theme. */
-    try {
-      var stored = JSON.parse(localStorage.getItem('fbtarchive.settings.v1') || localStorage.getItem('nexus.settings.v1') || '{}');
-      var pref = stored.theme || 'dark';
-      if (pref === 'system') pref = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-      document.documentElement.dataset.theme = pref;
-    } catch (e) { /* ignore */ }
-    document.documentElement.classList.add('intro-locked');
-  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%230f9d58'/%3E%3Cpath d='M24 15 8 23h32z' fill='%23fff'/%3E%3Cpath d='M14 27v7c0 2 4.5 4 10 4s10-2 10-4v-7l-10 5z' fill='%23fff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --green: #0f9d58;
+      --green-dark: #0b8043;
+      --blue: #1a73e8;
+      --ink: #202124;
+      --ink-soft: #5f6368;
+      --line: #dadce0;
+      --bg: #f1f3f4;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header.top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 20px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .menu-btn {
+      width: 40px; height: 40px;
+      border: 0; border-radius: 50%;
+      background: transparent; color: var(--ink-soft);
+      font-size: 18px; cursor: default;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; color: var(--ink-soft); letter-spacing: .1px; }
+    .brand svg { width: 32px; height: 32px; display: block; }
+    .brand strong { font-weight: 400; }
+    .top-search {
+      flex: 1;
+      max-width: 520px;
+      display: flex; align-items: center; gap: 8px;
+      background: #f1f3f4;
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: var(--ink-soft);
+    }
+    .top-search input {
+      flex: 1; border: 0; outline: 0; background: transparent;
+      font: inherit; color: var(--ink); min-width: 0;
+    }
+    .top-right { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--ink-soft); font-size: 13px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(140deg, #1a73e8, #0f9d58);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 600; font-size: 14px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 24px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    h1 { font-size: 22px; font-weight: 500; margin: 0 0 4px; }
+    h2 { font-size: 16px; font-weight: 500; margin: 0; }
+    .sub { color: var(--ink-soft); font-size: 13px; margin: 0 0 18px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 28px 0 12px; }
+    .section-head:first-of-type { margin-top: 0; }
+
+    .course-list { display: flex; flex-direction: column; gap: 12px; }
+    .course {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .course .dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: grid; place-items: center;
+      color: #fff; font-size: 13px; font-weight: 600;
+      flex: 0 0 auto;
+    }
+    .course .dot.m { background: #1a73e8; }
+    .course .dot.d { background: #d93025; }
+    .course .dot.e { background: #f29900; }
+    .course .dot.b { background: #0f9d58; }
+    .course .dot.g { background: #9334e6; }
+    .course .dot.i { background: #00897b; }
+    .course strong { display: block; font-weight: 500; }
+    .course span { display: block; color: var(--ink-soft); font-size: 12.5px; margin-top: 2px; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      padding: 14px 16px 12px;
+      color: #fff;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .card-head .name { font-size: 15px; font-weight: 500; }
+    .card-head .room { font-size: 12px; opacity: .9; }
+    .card-head .teacher { font-size: 12px; opacity: .9; text-align: right; }
+    .card-body { padding: 12px 16px 16px; font-size: 13.5px; color: var(--ink-soft); }
+    .card-body p { margin: 0 0 10px; }
+    .card-body p:last-child { margin-bottom: 0; }
+    .m1 { background: #1a73e8; } .m2 { background: #d93025; } .m3 { background: #f29900; }
+    .m4 { background: #0f9d58; } .m5 { background: #9334e6; } .m6 { background: #00897b; }
+
+    .tasks { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .tasks li {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tasks li:last-child { border-bottom: 0; }
+    .tasks .when {
+      min-width: 74px;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 4px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .tasks .when b { display: block; font-size: 17px; color: var(--ink); font-weight: 500; }
+    .tasks .what { flex: 1; min-width: 0; }
+    .tasks .what strong { font-weight: 500; }
+    .tasks .what span { display: block; color: var(--ink-soft); font-size: 12.5px; }
+    .pill {
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .pill.soon { border-color: #f9c9c4; background: #fce8e6; color: #c5221f; }
+
+    .materials {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px 16px;
+    }
+    .materials .row {
+      display: flex; align-items: baseline; gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .materials .row:last-child { border-bottom: 0; }
+    .materials .row b { font-weight: 500; min-width: 118px; display: inline-block; }
+    .materials .row em { font-style: normal; color: var(--ink-soft); font-size: 12.5px; }
+    .materials .tag {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .note {
+      margin-top: 22px;
+      padding: 14px 16px;
+      background: #e8f0fe;
+      border: 1px solid #c6dafc;
+      border-radius: 10px;
+      color: #174ea6;
+      font-size: 13px;
+    }
+
+    footer.page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px 40px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 8px; }
+      .top-search { display: none; }
+      .top-right span.hide-sm { display: none; }
+    }
+  </style>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true">
-    <span class="blob b1"></span>
-    <span class="blob b2"></span>
-    <span class="blob b3"></span>
-  </div>
-
-  <header class="navbar">
-    <div class="nav-inner">
-      <nav class="tabs" role="tablist" aria-label="Hauptnavigation">
-        <button class="tab active" id="tab-home" data-route="home" role="tab" aria-selected="true" aria-controls="view-home">Home</button>
-        <button class="tab" id="tab-gxmes-online" data-route="gxmes-online" role="tab" aria-selected="false" aria-controls="view-gxmes-online">Gxmes Online</button>
-        <button class="tab" id="tab-gxmes-feed" data-route="gxmes-feed" role="tab" aria-selected="false" aria-controls="view-gxmes-feed">Gxmes ∞</button>
-        <button class="tab" id="tab-gxmes-feed-2" data-route="gxmes-feed-2" role="tab" aria-selected="false" aria-controls="view-gxmes-feed-2">Gxmes ∞ 2</button>
-        <button class="tab" id="tab-gxmes-local" data-route="gxmes-local" role="tab" aria-selected="false" aria-controls="view-gxmes-local">Gxmes Local</button>
-        <button class="tab" id="tab-apps" data-route="apps" role="tab" aria-selected="false" aria-controls="view-apps">Apps</button>
-        <button class="tab" id="tab-sites" data-route="sites" role="tab" aria-selected="false" aria-controls="view-sites">Sites</button>
-        <button class="tab" id="tab-email" data-route="email" role="tab" aria-selected="false" aria-controls="view-email">E-Mail</button>
-        <button class="tab" id="tab-proxy" data-route="proxy" role="tab" aria-selected="false" aria-controls="view-proxy">Proxy</button>
-        <button class="tab" id="tab-cloak" data-route="cloak" role="tab" aria-selected="false" aria-controls="view-cloak">Cloak</button>
-      </nav>
-
-      <div class="nav-actions">
-        <button class="icon-btn" id="open-settings" type="button" aria-label="Einstellungen öffnen" title="Einstellungen">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3.1" />
-            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.08a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06A2 2 0 1 1 3.14 16.9l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H2a2 2 0 1 1 0-4h.08A1.7 1.7 0 0 0 3.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06A2 2 0 1 1 6.07 4.14l.06.06a1.7 1.7 0 0 0 1.87.34H8.1a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.08a1.7 1.7 0 0 0-1.52.89z" />
-          </svg>
-        </button>
-      </div>
+  <header class="top">
+    <button class="menu-btn" type="button" aria-label="Menü" tabindex="-1">&#9776;</button>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="2" y="6" width="44" height="36" rx="6" fill="#0f9d58" />
+        <path d="M24 14 7 22h34z" fill="#fff" opacity=".95" />
+        <path d="M13 26v7c0 2.6 4.9 4.6 11 4.6s11-2 11-4.6v-7l-11 5.2z" fill="#fff" opacity=".95" />
+      </svg>
+      <strong>Google Classroom</strong>
+    </div>
+    <div class="top-search">
+      <input type="search" placeholder="Kurse, Aufgaben und Material durchsuchen" aria-label="Suchen" />
+    </div>
+    <div class="top-right">
+      <span class="hide-sm">Aufgaben</span>
+      <span class="hide-sm">Kalender</span>
+      <span class="avatar" aria-hidden="true">LK</span>
     </div>
   </header>
 
-  <main id="main" class="wrap">
-    <!-- ============================ HOME ============================ -->
-    <section class="view" id="view-home" data-view="home" role="tabpanel" aria-labelledby="tab-home">
-      <div class="bento">
-        <article class="panel panel-search span-8">
-          <div class="panel-head">
-            <span class="panel-label">Web-Suche</span>
-            <span class="panel-hint">öffnet in neuem Tab</span>
-          </div>
-          <form id="search-form" class="searchbar" autocomplete="off" role="search">
-            <label class="select-wrap">
-              <select id="engine-select" aria-label="Suchmaschine auswählen"></select>
-              <svg class="select-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-            </label>
-            <div class="search-input-wrap">
-              <svg class="search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <input id="search-input" type="search" placeholder="Suche im Web oder gib eine URL ein …" spellcheck="false" enterkeyhint="search" aria-label="Suchbegriff oder URL" />
-            </div>
-            <button class="btn btn-primary" type="submit">Suchen</button>
-            <button class="cloak-btn" id="cloak-toggle" type="button" aria-pressed="false" title="Cloak-Modus: Suche in einem neutralen Tab öffnen" aria-label="Cloak-Modus umschalten">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V6z" /><path d="m9 12 2 2 4-4" /></svg>
-            </button>
-          </form>
-          <div class="search-hint">
-            <span><kbd>/</kbd> fokussiert die Suche</span>
-            <span><kbd>Strg</kbd> + <kbd>K</kbd> überall</span>
-            <button class="ghost-link" type="button" id="open-site-tab" data-open-tab="" title="Öffnet die ganze Seite in einem neutralen about:blank-Tab">ganze Seite in about:blank öffnen ↗</button>
-            <span id="cloak-state">Cloak: aus</span>
+  <div class="layout">
+    <aside>
+      <h1>Meine Kurse</h1>
+      <p class="sub">Klasse 8b · Schuljahr 2026/27</p>
+      <div class="course-list">
+        <div class="course"><span class="dot m">M</span><div><strong>Mathematik 8b</strong><span>Herr Berger · Raum 204</span></div></div>
+        <div class="course"><span class="dot d">D</span><div><strong>Deutsch 8b</strong><span>Frau Neumann · Raum 118</span></div></div>
+        <div class="course"><span class="dot e">E</span><div><strong>Englisch 8b</strong><span>Frau Wagner · Raum 121</span></div></div>
+        <div class="course"><span class="dot b">Bio</span><div><strong>Biologie 8b</strong><span>Herr Krause · Raum B 05</span></div></div>
+        <div class="course"><span class="dot g">Ge</span><div><strong>Geschichte 8b</strong><span>Frau Schulz · Raum 209</span></div></div>
+        <div class="course"><span class="dot i">Inf</span><div><strong>Informatik 8b</strong><span>Herr Albrecht · Computerraum 1</span></div></div>
+      </div>
+      <div class="note">
+        Archivierte Kurse aus dem letzten Halbjahr findest du im Kursarchiv.
+      </div>
+    </aside>
+
+    <main>
+      <div class="section-head">
+        <h2>Anstehende Aufgaben</h2>
+        <span class="sub" style="margin:0">Woche vom 14. bis 18. Dezember</span>
+      </div>
+      <ul class="tasks">
+        <li>
+          <span class="when"><b>15</b>Dez</span>
+          <span class="what"><strong>Lineare Funktionen: Arbeitsblatt 4</strong><span>Mathematik 8b · Abgabe als Foto</span></span>
+          <span class="pill soon">morgen fällig</span>
+        </li>
+        <li>
+          <span class="when"><b>16</b>Dez</span>
+          <span class="what"><strong>Erörterung: Überarbeitung</strong><span>Deutsch 8b · Entwurf hochladen</span></span>
+          <span class="pill">offen</span>
+        </li>
+        <li>
+          <span class="when"><b>16</b>Dez</span>
+          <span class="what"><strong>Vokabeln Unit 4 wiederholen</strong><span>Englisch 8b · 25 Wörter</span></span>
+          <span class="pill">offen</span>
+        </li>
+        <li>
+          <span class="when"><b>17</b>Dez</span>
+          <span class="what"><strong>Zellorganellen beschriften</strong><span>Biologie 8b · Lernkarte</span></span>
+          <span class="pill">offen</span>
+        </li>
+        <li>
+          <span class="when"><b>18</b>Dez</span>
+          <span class="what"><strong>Referat Industriealisierung vorbereiten</strong><span>Geschichte 8b · Partnerarbeit</span></span>
+          <span class="pill">offen</span>
+        </li>
+      </ul>
+
+      <div class="section-head">
+        <h2>Kursmaterial</h2>
+        <span class="sub" style="margin:0">letzte Änderungen</span>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="card-head m1"><div><div class="name">Mathematik 8b</div><div class="room">Arbeitsblätter, Lösungen</div></div><div class="teacher">Berger</div></div>
+          <div class="card-body">
+            <p>Lineare Funktionen, Gleichungen, Satz des Pythagoras.</p>
+            <p><a href="https://de.serlo.org/mathe" target="_blank" rel="noopener noreferrer">Serlo Mathe</a> · <a href="https://www.geogebra.org/classic" target="_blank" rel="noopener noreferrer">GeoGebra</a></p>
           </div>
         </article>
-
-        <article class="panel span-4 panel-clock">
-          <div class="panel-head">
-            <span class="panel-label">Uhrzeit</span>
-            <span class="live-pill"><span class="live-dot"></span>Live</span>
-          </div>
-          <div class="clock">
-            <span id="clock-time">--:--</span><span class="clock-sec" id="clock-sec">00</span>
-          </div>
-          <p class="clock-date" id="clock-date">Wird geladen …</p>
-          <p class="clock-tz" id="clock-tz"></p>
-        </article>
-
-        <article class="panel span-12 panel-finder">
-          <div class="panel-head">
-            <span class="panel-label">Auf dieser Seite suchen</span>
-            <span class="panel-hint" id="finder-meta">Gxmes, Apps &amp; Tarnungen durchsuchen</span>
-          </div>
-          <div class="filter-box finder-box">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input id="finder-input" type="search" placeholder="Gxme, App oder Tarnung auf dieser Seite finden …" aria-label="Inhalte durchsuchen" spellcheck="false" />
-          </div>
-          <div class="finder-actions" id="finder-actions">
-            <button class="btn" type="button" id="finder-more" hidden>mehr laden</button>
-            <button class="btn" type="button" id="finder-auto" aria-pressed="false" hidden>auto mehr</button>
-            <span class="muted" id="finder-note"></span>
-          </div>
-          <div class="finder-results" id="finder-results" aria-live="polite" hidden></div>
-        </article>
-
-        <article class="panel span-4 panel-weather">
-          <div class="panel-head">
-            <span class="panel-label">Wetter</span>
-            <button class="icon-btn subtle" id="weather-refresh" type="button" aria-label="Wetter neu laden" title="Neu laden">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
-            </button>
-          </div>
-          <div class="weather-main">
-            <span class="weather-emoji" id="weather-emoji">⛅</span>
-            <div>
-              <div class="weather-temp" id="weather-temp">--°</div>
-              <div class="weather-city" id="weather-city">Wird geladen …</div>
-            </div>
-          </div>
-          <div class="weather-meta" id="weather-meta"></div>
-          <button class="ghost-link" id="weather-geo" type="button">Meinen Standort verwenden</button>
-        </article>
-
-        <article class="panel span-4 panel-fact">
-          <div class="panel-head">
-            <span class="panel-label" id="fact-label">Fakt des Tages</span>
-            <button class="icon-btn subtle" id="fact-refresh" type="button" aria-label="Neuen Fakt laden" title="Neu laden">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
-            </button>
-          </div>
-          <blockquote class="fact-text" id="fact-text">Wird geladen …</blockquote>
-          <span class="fact-source" id="fact-source"></span>
-        </article>
-
-        <article class="panel span-4 panel-favs">
-          <div class="panel-head">
-            <span class="panel-label">Schnellzugriff</span>
-            <span class="panel-hint" id="fav-count">0 gespeichert</span>
-          </div>
-          <ul class="fav-list" id="fav-list"></ul>
-        </article>
-
-        <article class="panel span-12 panel-games-count">
-          <div class="panel-head">
-            <span class="panel-label">Gxmes gesamt</span>
-            <span class="panel-hint">Gxmes Online · 2 RSS-Feeds · Lokal</span>
-          </div>
-          <div class="games-count-row">
-            <div class="games-count-value" id="games-count-total">–</div>
-            <div class="games-count-links">
-              <a href="#/gxmes-online"><strong id="games-count-online">–</strong> Gxmes Online</a>
-              <a href="#/gxmes-feed"><strong id="games-count-rss">–</strong> Gxmes ∞</a>
-              <a href="#/gxmes-feed-2"><strong id="games-count-rss2">–</strong> Gxmes ∞ 2</a>
-              <a href="#/gxmes-local"><strong id="games-count-local">–</strong> Gxmes Local</a>
-            </div>
+        <article class="card">
+          <div class="card-head m2"><div><div class="name">Deutsch 8b</div><div class="room">Texte, Grammatik</div></div><div class="teacher">Neumann</div></div>
+          <div class="card-body">
+            <p>Erörterung, Zeichensetzung, Gedichtanalyse.</p>
+            <p><a href="https://www.planet-schule.de/" target="_blank" rel="noopener noreferrer">Planet Schule</a> · <a href="https://www.duden.de/sprachwissen" target="_blank" rel="noopener noreferrer">Duden Sprachwissen</a></p>
           </div>
         </article>
-
-        <article class="panel span-12 panel-clicks">
-          <div class="panel-head">
-            <span class="panel-label">Klick-Spaß</span>
-            <span class="panel-hint">direkt startbar</span>
+        <article class="card">
+          <div class="card-head m3"><div><div class="name">Englisch 8b</div><div class="room">Reading, Vocab</div></div><div class="teacher">Wagner</div></div>
+          <div class="card-body">
+            <p>Unit 4: Media and me. Reading task 2 abschließen.</p>
+            <p><a href="https://learnenglish.britishcouncil.org/" target="_blank" rel="noopener noreferrer">British Council</a> · <a href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener noreferrer">BBC Learning English</a></p>
           </div>
-          <div class="click-tiles">
-            <div class="click-embed">
-              <div class="click-embed-head">
-                <strong><span aria-hidden="true">🐱</span> Popcat</strong>
-                <a href="https://popcat.click/" target="_blank" rel="noopener noreferrer">Neuer Tab</a>
-              </div>
-              <iframe src="https://popcat.click/" title="Popcat" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; storage-access"></iframe>
-            </div>
-            <div class="click-embed">
-              <div class="click-embed-head">
-                <strong><span aria-hidden="true">🐶</span> Pugina Rug</strong>
-                <a href="https://puginarug.com/" target="_blank" rel="noopener noreferrer">Neuer Tab</a>
-              </div>
-              <iframe src="https://puginarug.com/" title="Pugina Rug" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; storage-access"></iframe>
-            </div>
+        </article>
+        <article class="card">
+          <div class="card-head m4"><div><div class="name">Biologie 8b</div><div class="room">Zelle, Mensch</div></div><div class="teacher">Krause</div></div>
+          <div class="card-body">
+            <p>Aufbau der Zelle, Blutkreislauf, Immunsystem.</p>
+            <p><a href="https://www.leifiphysik.de/" target="_blank" rel="noopener noreferrer">LEIFI</a> · <a href="https://www.planet-schule.de/" target="_blank" rel="noopener noreferrer">Planet Schule</a></p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head m5"><div><div class="name">Geschichte 8b</div><div class="room">19. Jahrhundert</div></div><div class="teacher">Schulz</div></div>
+          <div class="card-body">
+            <p>Industrialisierung, Revolution 1848, Quellenarbeit.</p>
+            <p><a href="https://www.bpb.de/" target="_blank" rel="noopener noreferrer">bpb</a> · <a href="https://de.wikipedia.org/wiki/Industrielle_Revolution" target="_blank" rel="noopener noreferrer">Wikipedia</a></p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head m6"><div><div class="name">Informatik 8b</div><div class="room">Programmieren</div></div><div class="teacher">Albrecht</div></div>
+          <div class="card-body">
+            <p>Erstes Programm, Schleifen, Variablen.</p>
+            <p><a href="https://scratch.mit.edu/" target="_blank" rel="noopener noreferrer">Scratch</a> · <a href="https://www.khanacademy.org/computing" target="_blank" rel="noopener noreferrer">Khan Academy</a></p>
           </div>
         </article>
       </div>
-    </section>
 
-    <!-- ======================= GAMES (ONLINE) ======================= -->
-    <section class="view" id="view-gxmes-online" data-view="gxmes-online" role="tabpanel" aria-labelledby="tab-gxmes-online" hidden>
       <div class="section-head">
-        <div>
-          <h2>Gxmes <span class="grad">Online</span></h2>
-          <button class="ghost-link" type="button" id="open-games-tab" data-open-tab="/gxmes-online">ganze Gxmes-Seite in neuem Tab öffnen ↗</button>
-        </div>
-        <div class="filter-box">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" data-filter="gxmes-online" placeholder="Online-Gxmes durchsuchen …" aria-label="Online-Gxmes durchsuchen" spellcheck="false" />
-        </div>
+        <h2>Material zum Lernen</h2>
+        <span class="sub" style="margin:0">freie Angebote, ohne Anmeldung</span>
       </div>
-      <div class="chips-row" data-chips="gxmes-online" role="group" aria-label="Unterkategorien von Gxmes Online"></div>
-      <div class="list-meta">
-        <span class="status-legend">
-          <span class="status-dot online"></span> funktioniert
-          <span class="status-dot blocked"></span> blockiert
-          <span class="status-dot network"></span> Netzwerk dicht
-          <span class="legend-hint">Punkt antippen = manuell setzen</span>
-        </span>
-        <span data-count="gxmes-online">wird geladen …</span>
-      </div>
-      <div class="grid" data-grid="gxmes-online" aria-live="polite"></div>
-    </section>
-
-    <!-- ========================== RSS GAMES ========================== -->
-    <section class="view" id="view-gxmes-feed" data-view="gxmes-feed" role="tabpanel" aria-labelledby="tab-gxmes-feed" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Gxmes <span class="grad">∞</span></h2>
-        </div>
-        <div class="head-tools">
-          <div class="filter-box">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input type="search" data-filter="gxmes-feed" placeholder="Feed-Gxmes durchsuchen …" aria-label="Feed-Gxmes durchsuchen" spellcheck="false" />
-          </div>
-          <div class="head-actions">
-            <button class="btn btn-sm" type="button" data-feed-more="gxmes-feed">Mehr laden</button>
-            <button class="btn btn-sm" type="button" data-feed-auto="gxmes-feed" aria-pressed="false" title="Gxmes automatisch nachladen, bis der Feed zu Ende ist">Auto laden</button>
-          </div>
-        </div>
-      </div>
-      <p class="feed-note"></p>
-      <div class="chips-row" data-chips="gxmes-feed" role="group" aria-label="Kategorien der Feed-Gxmes"></div>
-      <div class="list-meta">
-        <span class="status-legend">
-          <span class="status-dot online"></span> funktioniert
-          <span class="status-dot blocked"></span> blockiert
-          <span class="status-dot network"></span> Netzwerk dicht
-          <span class="legend-hint">Punkt antippen = manuell setzen</span>
-        </span>
-        <span data-count="gxmes-feed">wird geladen …</span>
-      </div>
-      <div class="grid" data-grid="gxmes-feed" aria-live="polite"></div>
-      <div class="feed-actions">
-        <button class="btn btn-primary" type="button" id="rss-more" data-feed-more="gxmes-feed">Weitere Gxmes laden</button>
-        <span class="muted" id="rss-more-note"></span>
-      </div>
-    </section>
-
-    <!-- ========================= RSS 2 GAMES ========================= -->
-    <section class="view" id="view-gxmes-feed-2" data-view="gxmes-feed-2" role="tabpanel" aria-labelledby="tab-gxmes-feed-2" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Gxmes <span class="grad">∞</span> 2</h2>
-        </div>
-        <div class="head-tools">
-          <div class="filter-box">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input type="search" data-filter="gxmes-feed-2" placeholder="GameMonetize-Gxmes durchsuchen …" aria-label="GameMonetize-Gxmes durchsuchen" spellcheck="false" />
-          </div>
-          <div class="head-actions">
-            <button class="btn btn-sm" type="button" data-feed-more="gxmes-feed-2">Mehr laden</button>
-            <button class="btn btn-sm" type="button" data-feed-auto="gxmes-feed-2" aria-pressed="false" title="Gxmes automatisch nachladen, bis der Feed zu Ende ist">Auto laden</button>
-          </div>
-        </div>
-      </div>
-      <p class="feed-note"></p>
-      <div class="chips-row" data-chips="gxmes-feed-2" role="group" aria-label="Kategorien der GameMonetize-Gxmes"></div>
-      <div class="list-meta">
-        <span data-count="gxmes-feed-2">wird geladen …</span>
-      </div>
-      <div class="grid" data-grid="gxmes-feed-2" aria-live="polite"></div>
-      <div class="feed-actions">
-        <button class="btn btn-primary" type="button" id="rss2-more" data-feed-more="gxmes-feed-2">Weitere Gxmes laden</button>
-        <span class="muted" id="rss2-more-note"></span>
-      </div>
-    </section>
-
-    <!-- ======================== GAMES (LOCAL) ======================= -->
-    <section class="view" id="view-gxmes-local" data-view="gxmes-local" role="tabpanel" aria-labelledby="tab-gxmes-local" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Gxmes <span class="grad">Local</span></h2>
-          <button class="ghost-link" type="button" id="open-gxmes-local-tab" data-open-tab="/gxmes-local">ganze Gxmes-Seite in neuem Tab öffnen ↗</button>
-        </div>
-        <div class="filter-box">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" data-filter="gxmes-local" placeholder="Lokale Gxmes durchsuchen …" aria-label="Lokale Gxmes durchsuchen" spellcheck="false" />
-        </div>
-      </div>
-      <div class="chips-row" data-chips="gxmes-local" role="group" aria-label="Unterkategorien von Gxmes Local"></div>
-      <div class="list-meta">
-        <span class="status-legend">
-          <span class="status-dot online"></span> funktioniert
-          <span class="status-dot blocked"></span> blockiert
-          <span class="status-dot network"></span> Netzwerk dicht
-          <span class="legend-hint">Punkt antippen = manuell setzen</span>
-        </span>
-        <span data-count="gxmes-local">wird geladen …</span>
-      </div>
-      <div class="grid" data-grid="gxmes-local" aria-live="polite"></div>
-    </section>
-
-    <!-- ============================= APPS ============================ -->
-    <section class="view" id="view-apps" data-view="apps" role="tabpanel" aria-labelledby="tab-apps" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Apps <span class="grad">&amp; Tools</span></h2>
-        </div>
-        <div class="filter-box">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" data-filter="apps" placeholder="Apps durchsuchen …" aria-label="Apps durchsuchen" spellcheck="false" />
-        </div>
-      </div>
-      <div class="chips-row" data-chips="apps" role="group" aria-label="Unterkategorien von Apps"></div>
-      <div class="list-meta">
-        <span class="status-legend">
-          <span class="status-dot online"></span> funktioniert
-          <span class="status-dot blocked"></span> blockiert
-          <span class="status-dot network"></span> Netzwerk dicht
-          <span class="legend-hint">Punkt antippen = manuell setzen</span>
-        </span>
-        <span data-count="apps">wird geladen …</span>
-      </div>
-      <div class="grid" data-grid="apps" aria-live="polite"></div>
-    </section>
-
-    <!-- ============================ SITES =========================== -->
-    <section class="view" id="view-sites" data-view="sites" role="tabpanel" aria-labelledby="tab-sites" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Freie <span class="grad">Sites</span></h2>
-        </div>
-        <div class="filter-box">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" data-filter="sites" placeholder="Seiten durchsuchen …" aria-label="Seiten durchsuchen" spellcheck="false" />
-        </div>
-      </div>
-      <div class="chips-row" data-chips="sites" role="group" aria-label="Unterkategorien von Sites"></div>
-      <div class="list-meta">
-        <span class="status-legend">
-          <span class="status-dot online"></span> funktioniert
-          <span class="status-dot blocked"></span> blockiert
-          <span class="status-dot network"></span> Netzwerk dicht
-          <span class="legend-hint">Punkt antippen = manuell setzen</span>
-        </span>
-        <span data-count="sites">wird geladen …</span>
-      </div>
-      <div class="grid" data-grid="sites" aria-live="polite"></div>
-    </section>
-
-    <!-- ============================ E-MAIL ========================== -->
-    <section class="view" id="view-email" data-view="email" role="tabpanel" aria-labelledby="tab-email" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Web-<span class="grad">E-Mail</span></h2>
-        </div>
-        <div class="filter-box">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" data-filter="email" placeholder="Anbieter durchsuchen …" aria-label="E-Mail-Anbieter durchsuchen" spellcheck="false" />
-        </div>
-      </div>
-      <div class="chips-row" data-chips="email" role="group" aria-label="Unterkategorien von E-Mail"></div>
-      <div class="list-meta">
-        <span class="status-legend">
-          <span class="status-dot online"></span> funktioniert
-          <span class="status-dot blocked"></span> blockiert
-          <span class="status-dot network"></span> Netzwerk dicht
-          <span class="legend-hint">Punkt antippen = manuell setzen</span>
-        </span>
-        <span data-count="email">wird geladen …</span>
-      </div>
-      <div class="grid" data-grid="email" aria-live="polite"></div>
-    </section>
-
-    <!-- ============================ PROXY =========================== -->
-    <section class="view" id="view-proxy" data-view="proxy" role="tabpanel" aria-labelledby="tab-proxy" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Proxy <span class="grad">Seiten</span></h2>
-        </div>
-        <div class="filter-box">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" data-filter="proxy" placeholder="Proxy-Seiten durchsuchen …" aria-label="Proxy-Seiten durchsuchen" spellcheck="false" />
-        </div>
-      </div>
-      <div class="chips-row" data-chips="proxy" role="group" aria-label="Unterkategorien von Proxy"></div>
-      <div class="list-meta">
-        <span class="status-legend">
-          <span class="status-dot online"></span> funktioniert
-          <span class="status-dot blocked"></span> blockiert
-          <span class="status-dot network"></span> Netzwerk dicht
-          <span class="legend-hint">Punkt antippen = manuell setzen</span>
-        </span>
-        <span data-count="proxy">wird geladen …</span>
-      </div>
-      <div class="grid" data-grid="proxy" aria-live="polite"></div>
-    </section>
-
-    <!-- ============================= CLOAK =========================== -->
-    <section class="view" id="view-cloak" data-view="cloak" role="tabpanel" aria-labelledby="tab-cloak" hidden>
-      <div class="section-head">
-        <div>
-          <h2>Tab <span class="grad">Cloak</span></h2>
-        </div>
-      </div>
-      <p class="feed-note"></p>
-      <div class="cloak-grid" id="cloak-presets"></div>
-      <div class="panel cloak-custom">
-        <div class="panel-head">
-          <span class="panel-label">Eigene Tarnung</span>
-          <span class="panel-hint" id="cloak-state">nichts aktiv</span>
-        </div>
-        <div class="cloak-fields">
-          <label class="cloak-field">
-            <span>Titel im Tab</span>
-            <input type="text" id="cloak-title-input" placeholder="z. B. Google" spellcheck="false" />
-          </label>
-          <label class="cloak-field">
-            <span>Pfad in der Adressleiste</span>
-            <input type="text" id="cloak-path-input" placeholder="z. B. search?q=wetter" spellcheck="false" />
-          </label>
-        </div>
-        <div class="cloak-actions">
-          <button class="btn btn-primary" type="button" id="cloak-apply">Tarnung anwenden</button>
-          <button class="btn" type="button" id="cloak-reset">Tarnung aus</button>
-        </div>
-        <p class="cloak-note">Die Domain kann eine Website nicht ändern – getarnt werden Tab-Titel, Favicon und der Pfad dahinter. Nach einem Neuladen führt ein getarnter Pfad automatisch zurück zur App.</p>
-      </div>
-    </section>
-  </main>
-
-  <!-- ========================== SETTINGS ========================== -->
-  <div class="modal-backdrop" id="settings-modal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <header class="modal-head">
-        <div>
-          <h2 id="settings-title">Einstellungen</h2>
-          <p class="modal-sub">Alles wird nur lokal in deinem Browser gespeichert.</p>
-        </div>
-        <button class="icon-btn" id="close-settings" type="button" aria-label="Einstellungen schließen">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-        </button>
-      </header>
-
-      <div class="modal-body">
-        <section class="setting">
-          <h3>Darstellung</h3>
-          <div class="segmented" role="group" aria-label="Farbschema">
-            <button type="button" data-theme-choice="dark">🌙 Dark</button>
-            <button type="button" data-theme-choice="light">☀️ Light</button>
-            <button type="button" data-theme-choice="system">💻 System</button>
-          </div>
-        </section>
-
-        <section class="setting">
-          <h3>Suche</h3>
-          <label class="field">
-            <span>Standard-Suchmaschine</span>
-            <select id="set-engine"></select>
-          </label>
-          <label class="switch-row">
-            <span class="switch-text"><strong>Cloak-Modus</strong><small>Öffnet Suchen in einem neutralen about:blank-Tab mit eingebetteter Seite.</small></span>
-            <input type="checkbox" id="set-cloak" class="switch-input" />
-            <span class="switch" aria-hidden="true"></span>
-          </label>
-        </section>
-
-        <section class="setting">
-          <h3>Wetter</h3>
-          <label class="field">
-            <span>Fallback-Stadt</span>
-            <input id="set-city" type="text" maxlength="60" placeholder="z. B. Berlin" />
-          </label>
-          <p class="setting-note">Wird genutzt, wenn kein Standort freigegeben ist. Daten von Open-Meteo, ohne API-Key.</p>
-        </section>
-
-        <section class="setting">
-          <h3>Sicherheit</h3>
-          <label class="field">
-            <span>Panic-Key</span>
-            <input id="set-panic-key" type="text" readonly placeholder="Taste drücken" aria-describedby="panic-help" />
-          </label>
-          <label class="field">
-            <span>Panic-Ziel</span>
-            <input id="set-panic-url" type="text" placeholder="https://classroom.google.com" />
-          </label>
-          <p class="setting-note" id="panic-help">Feld anklicken und eine Taste (ggf. mit Strg/Alt/Shift) drücken. Der Key wechselt sofort zur Zielseite — auch <code>about:blank</code> ist erlaubt.</p>
-        </section>
-
-        <section class="setting">
-          <h3>Link-Checker</h3>
-          <label class="switch-row">
-            <span class="switch-text"><strong>Erreichbarkeit prüfen</strong><small>Ein Punkt pro Link: funktioniert, blockiert oder Netzwerk dicht. Läuft im Browser ohne Backend.</small></span>
-            <input type="checkbox" id="set-check" class="switch-input" />
-            <span class="switch" aria-hidden="true"></span>
-          </label>
-        </section>
-
-        <section class="setting">
-          <h3>Daten</h3>
-          <div class="setting-actions">
-            <button class="btn btn-ghost" id="clear-favs" type="button">Favoriten löschen</button>
-            <button class="btn btn-danger" id="reset-all" type="button">Alles zurücksetzen</button>
-          </div>
-        </section>
+      <div class="materials">
+        <div class="row"><b>Serlo</b><em>Mathe und Biologie einfach erklärt, mit Aufgaben und Lösungen</em><span class="tag">de.serlo.org</span></div>
+        <div class="row"><b>Khan Academy</b><em>Video-Kurse zu Mathe, Naturwissenschaften und Informatik</em><span class="tag">khanacademy.org</span></div>
+        <div class="row"><b>Planet Schule</b><em>Filme und Arbeitsblätter für fast alle Fächer</em><span class="tag">planet-schule.de</span></div>
+        <div class="row"><b>LEIFIphysik</b><em>Physik-Aufgaben mit ausführlichen Lösungswegen</em><span class="tag">leifiphysik.de</span></div>
+        <div class="row"><b>GeoGebra</b><em>Funktionen zeichnen und Geometrie am Bildschirm</em><span class="tag">geogebra.org</span></div>
+        <div class="row"><b>bpb</b><em>Hintergrundwissen zu Politik und Geschichte</em><span class="tag">bpb.de</span></div>
+        <div class="row"><b>DW Deutsch lernen</b><em>Hörtexte und Übungen für Deutsch als Fremdsprache</em><span class="tag">dw.com</span></div>
       </div>
 
-      <footer class="modal-foot">
-        <button class="btn btn-primary" id="done-settings" type="button">Fertig</button>
-      </footer>
-    </div>
+      <div class="note">
+        Abgabe immer bis 18:00 Uhr am genannten Tag. Bei Problemen bitte eine Nachricht im Kurs schreiben.
+      </div>
+    </main>
   </div>
 
-  <!-- =========================== PLAYER =========================== -->
-  <div class="player-backdrop" id="player" hidden>
-    <div class="player-shell" id="player-shell">
-      <header class="player-bar">
-        <div class="player-id">
-          <span class="player-icon" id="player-icon" aria-hidden="true"></span>
-          <span class="player-id-text">
-            <strong class="player-name" id="player-title">Gxme</strong>
-            <span class="player-host" id="player-host"></span>
-          </span>
-        </div>
-        <div class="player-actions">
-          <button class="player-btn" id="player-home" type="button" title="Zurück zur Übersicht">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
-            <span class="player-btn-label">Home</span>
-          </button>
-          <button class="player-btn" id="player-reload" type="button" title="Gxme neu laden">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
-            <span class="player-btn-label">Neu laden</span>
-          </button>
-          <button class="player-btn" id="player-fav" type="button" title="Zu Favoriten hinzufügen" aria-pressed="false">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z" /></svg>
-            <span class="player-btn-label">Favorit</span>
-          </button>
-          <button class="player-btn" id="player-fullscreen" type="button" title="Vollbild" aria-pressed="false">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4M16 21h4a1 1 0 0 0 1-1v-4" /></svg>
-            <span class="player-btn-label">Vollbild</span>
-          </button>
-          <a class="player-btn" id="player-external" href="#" target="_blank" rel="noopener noreferrer" title="Im neuen Tab öffnen">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-            <span class="player-btn-label">Neuer Tab</span>
-          </a>
-          <button class="player-btn player-btn-close" id="player-close" type="button" title="Player schließen" aria-label="Player schließen">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-          </button>
-        </div>
-      </header>
-      <div class="player-domains" id="player-domains" hidden></div>
-      <div class="player-stage">
-        <iframe id="player-frame" title="Gxme-Player" loading="eager"
-          allow="accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; fullscreen; gamepad; gyroscope; picture-in-picture; screen-wake-lock; storage-access; web-share; xr-spatial-tracking"
-          allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        <div class="player-note" id="player-note">
-          <p><strong>Gxme wird geladen …</strong><br />Manche Portale verbieten das Einbetten — dann hilft <em>Neuer Tab</em> oben rechts.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ============================== INTRO ============================== -->
-  <div class="intro" id="intro">
-    <div class="intro-stage">
-      <div class="intro-col" aria-label="Zensur- und Filter-Tools">
-        <button class="censor-icon" type="button" data-censor="fortinet">
-          <span class="censor-logo"><img src="img/censor/fortinet.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">Fortinet</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="fortiguard">
-          <span class="censor-logo"><img src="img/censor/fortiguard.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">FortiGuard</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="sophos">
-          <span class="censor-logo"><img src="img/censor/sophos.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">Sophos</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="paloalto">
-          <span class="censor-logo"><img src="img/censor/paloalto.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">Palo Alto</span>
-        </button>
-        <button class="censor-icon is-dark" type="button" data-censor="cisco-umbrella">
-          <span class="censor-logo"><img src="img/censor/opendns.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">Cisco Umbrella</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="lightspeed">
-          <span class="censor-logo"><img src="img/censor/lightspeed.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">Lightspeed</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="unifi">
-          <span class="censor-logo"><img src="img/censor/ubiquiti.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">UniFi</span>
-        </button>
-      </div>
-
-      <div class="intro-bin-wrap">
-        <button class="intro-bin" id="intro-bin" type="button">
-          <span class="intro-bin-shadow" aria-hidden="true"></span>
-          <span class="intro-bin-glow" aria-hidden="true"></span>
-          <img src="img/censor/recycle-bin-empty.png" alt="Papierkorb (Windows 7)" width="256" height="256" draggable="false" decoding="async" />
-        </button>
-      </div>
-
-      <div class="intro-col" aria-label="Weitere Blockier-Tools">
-        <button class="censor-icon" type="button" data-censor="goguardian">
-          <span class="censor-logo"><img src="img/censor/goguardian.png" alt="" draggable="false" /></span>
-          <span class="censor-name">GoGuardian</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="securly">
-          <span class="censor-logo"><img src="img/censor/securly.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">Securly</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="smoothwall">
-          <span class="censor-logo"><img src="img/censor/smoothwall.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">Smoothwall</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="barracuda">
-          <span class="censor-logo"><img src="img/censor/barracuda.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">Barracuda</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="bluecoat">
-          <span class="censor-logo"><img src="img/censor/bluecoat.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">Blue Coat</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="watchguard">
-          <span class="censor-logo"><img src="img/censor/watchguard.svg" alt="" draggable="false" /></span>
-          <span class="censor-name">WatchGuard</span>
-        </button>
-        <button class="censor-icon" type="button" data-censor="netnanny">
-          <span class="censor-logo"><img src="img/censor/netnanny.png" alt="" draggable="false" /></span>
-          <span class="censor-name">Net Nanny</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="intro-shatter" id="intro-shatter" hidden aria-hidden="true">
-      <div class="shatter-lock" id="shatter-lock">
-        <svg class="lock-shape" id="lock-shape" viewBox="0 0 120 150" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path class="lock-shackle" d="M36 64V46a24 24 0 0 1 48 0v18" stroke="#7dffc4" stroke-width="8" />
-          <rect class="lock-body" x="16" y="62" width="88" height="70" rx="13" fill="rgba(9,38,29,.55)" stroke="#7dffc4" stroke-width="8" />
-          <circle class="lock-hole" cx="60" cy="90" r="7" fill="#7dffc4" stroke="none" />
-          <path class="lock-leg" d="M60 96v14" stroke="#7dffc4" stroke-width="7" />
-          <path class="lock-crack" d="M16 84l24 6 14-18 18 24 20-12" stroke="#ff5d7a" stroke-width="2.6" />
-        </svg>
-        <div class="shatter-shards" id="shatter-shards"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
-
-  <noscript>
-    <div class="wrap noscript">Bitte aktiviere JavaScript — die Inhalte werden aus JSON-Dateien geladen.</div>
-  </noscript>
-
-  <script src="js/checker.js?v=11" defer></script>
-  <script src="js/app.js?v=31" defer></script>
+  <footer class="page">
+    <span>Klassenzimmer · Klasse 8b</span>
+    <span>Schuljahr 2026/27</span>
+    <span>Alle Materialien sind freie Lernangebote.</span>
+  </footer>
 </body>
 </html>
