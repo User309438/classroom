@@ -61,8 +61,9 @@
     checkUrls: true,
     panicKey: '`',
     panicUrl: 'https://classroom.google.com',
-    pageTitle: '',
-    pageIcon: '',
+    /* Tab-Cloak ist standardmäßig an: Der Tab sieht wie Google Classroom aus. */
+    pageTitle: 'Google Classroom',
+    pageIcon: 'https://ssl.gstatic.com/classroom/favicon.png',
     pagePath: ''
   };
 
@@ -1761,7 +1762,7 @@
       parent.appendChild(script);
     }
 
-    fetch(base + 'index.html', { cache: 'no-cache' }).then(function (res) {
+    fetch(base + 'notizen.html', { cache: 'no-cache' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.text();
     }).then(function (html) {
@@ -3242,12 +3243,17 @@
     if (link) link.setAttribute('href', icon || 'data:,');
   }
 
-  /* Die Domain kann eine Seite nicht ändern – nur den Pfad dahinter. */
+  /* Die Domain kann eine Seite nicht ändern – nur den Pfad dahinter.
+     Der eigene Dateiname bleibt erhalten, damit ein Neuladen weiter funktioniert. */
+  var CLOAK_BASE_DIR = window.location.pathname.replace(/[^/]*$/, '');
+  var CLOAK_BASE_FILE = window.location.pathname.slice(CLOAK_BASE_DIR.length);
+
   function applyCloakPath(path) {
     if (!window.history || !window.history.replaceState) return;
+    if (!/^https?:$/.test(window.location.protocol)) return;
+    var next = String(path || '').replace(/^\/+/, '');
     try {
-      var base = window.location.pathname.replace(/[^/]*$/, '');
-      var target = base + String(path || '').replace(/^\/+/, '');
+      var target = CLOAK_BASE_DIR + (next || CLOAK_BASE_FILE);
       window.history.replaceState(null, '', target + (window.location.hash || ''));
     } catch (err) { /* ohne History-API bleibt es beim Titel */ }
   }
