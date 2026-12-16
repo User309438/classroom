@@ -1179,6 +1179,18 @@
           ]
         },
         {
+          "name": "Study Racer Underground 2",
+          "icon": "https://www.google.com/s2/favicons?domain=lernmat.dpdns.org&sz=128",
+          "urls": [
+            {
+              "label": "lernmat.dpdns.org · neuer Tab",
+              "url": "https://lernmat.dpdns.org/",
+              "blank": true,
+              "color": "#ff8a4c"
+            }
+          ]
+        },
+        {
           "name": "Geometry Dash",
           "icon": "https://www.google.com/s2/favicons?domain=gd-webport.pages.dev&sz=128",
           "urls": [
