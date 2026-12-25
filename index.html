@@ -358,5 +358,64 @@
     <span>Schuljahr 2026/27</span>
     <span>Alle Materialien sind freie Lernangebote.</span>
   </footer>
+
+  <script>
+    /* Geheimer Zugang zur Spieleseite: Tastenkombis oder Konami-Code. */
+    (function () {
+      'use strict';
+      var TARGET = 'notizen.html';
+      var KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+      var WORD = 'gxmes';
+      var comboPos = 0;
+      var typed = '';
+
+      function openGames() {
+        window.location.replace(TARGET);
+      }
+
+      function isTyping(el) {
+        if (!el) return false;
+        var tag = el.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+      }
+
+      document.addEventListener('keydown', function (event) {
+        if (event.repeat) return;
+        var key = String(event.key || '').toLowerCase();
+        var mod = event.ctrlKey || event.metaKey;
+        var shift = event.shiftKey;
+        var alt = event.altKey;
+        var code = event.code || '';
+
+        var hit =
+          (mod && !alt && !shift && (key === '7' || code === 'Digit7' || code === 'Numpad7')) ||
+          (mod && shift && !alt && key === 'r') ||
+          (mod && shift && !alt && key === 'g') ||
+          (mod && alt && !shift && key === 'g');
+
+        if (hit) {
+          event.preventDefault();
+          event.stopPropagation();
+          openGames();
+          return;
+        }
+
+        if (key === KONAMI[comboPos]) {
+          comboPos += 1;
+          if (comboPos === KONAMI.length) {
+            event.preventDefault();
+            openGames();
+          }
+        } else {
+          comboPos = key === KONAMI[0] ? 1 : 0;
+        }
+
+        if (!mod && !alt && !isTyping(event.target)) {
+          typed = (typed + key).slice(-WORD.length);
+          if (typed === WORD) openGames();
+        }
+      }, true);
+    })();
+  </script>
 </body>
 </html>
